@@ -12,6 +12,7 @@ vim/.vim/bundle/*
 tmux/.tmux/plugins/*
 
 # do not track Claude local settings
+/.claude/settings.local.json
 claude/.claude/**/*.local.*
 
 # do not track Claude cache

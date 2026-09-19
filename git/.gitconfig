@@ -1,7 +1,7 @@
 # This is Git's per-user configuration file.
 [user]
-    name = REPLACE_NAME
-    email = REPLACE_EMAIL
+    name = Stefan Armijo
+    email = stefan.armijo@gmail.com
 [core]
     excludesfile = ~/.gitignore_global
     editor = vim

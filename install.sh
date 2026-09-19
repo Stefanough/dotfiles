@@ -142,6 +142,28 @@ while true; do
   esac
 done
 
+if [ "$D" = 'true' ]; then
+  echo 'Dry run, skipping default shell and key repeat changes.'
+else
+  # Set default shell to Homebrew's bash.
+  BREW_BASH="$(brew --prefix)/bin/bash"
+  if [ -x "$BREW_BASH" ]; then
+    if ! grep -qxF "$BREW_BASH" /etc/shells; then
+      echo "$BREW_BASH" | sudo tee -a /etc/shells >/dev/null
+    fi
+    if [ "$SHELL" != "$BREW_BASH" ]; then
+      chsh -s "$BREW_BASH"
+      echo "Default shell changed to $BREW_BASH"
+    fi
+  else
+    echo "Homebrew bash not found at $BREW_BASH, skipping shell change."
+  fi
+
+  # Set fast key repeat rate.
+  defaults write NSGlobalDomain KeyRepeat -int 1
+  defaults write NSGlobalDomain InitialKeyRepeat -int 15
+fi
+
 # AUTOMATED STOWING IS A WIP. UNSURE IF STOWING PACKAGES WILL BE DONE INSIDE
 # THIS INSTALL SCRIPT, A SEPARATE SCRIPT, OR MANUALLY.
 #

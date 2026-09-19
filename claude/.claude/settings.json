@@ -146,6 +146,5 @@
   "skipDangerousModePermissionPrompt": true,
   "skipWorkflowUsageWarning": true,
   "autoCompactEnabled": false,
-  "skipAutoPermissionPrompt": true,
-  "enableAllProjectMcpServers": true
+  "skipAutoPermissionPrompt": true
 }

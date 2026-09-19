@@ -14,6 +14,7 @@ network_access = true
 hide_rate_limit_model_nudge = true
 [notice.model_migrations]
 "gpt-5.2-codex" = "gpt-5.3-codex"
+"gpt-5.4" = "gpt-5.6-terra"
 
 [mcp_servers.claude-capture]
 command = "node"
@@ -24,6 +25,7 @@ startup_timeout_sec = 30
 OLLAMA_URL = "http://localhost:11434"
 
 [tui]
+theme = "solarized-dark"
 whimsy = false
 status_line = ["model-with-reasoning", "current-dir", "thread-name", "model", "reasoning", "context-remaining", "context-used", "context-window-size", "total-input-tokens", "total-output-tokens", "estimated-thread-cost", "fast-mode"]
 status_line_use_colors = true
@@ -43,3 +45,18 @@ source = "https://github.com/TextureHQ/claude-plugins.git"
 [marketplaces.slack]
 source_type = "git"
 source = "https://github.com/slackapi/slack-skills-plugin.git"
+
+[projects."/Users/armitage/Source/claude-capture"]
+trust_level = "trusted"
+
+[projects."/Users/armitage"]
+trust_level = "trusted"
+
+[projects."/Users/armitage/Source/bots-are-evil"]
+trust_level = "trusted"
+
+[projects."/Users/armitage/NOTES"]
+trust_level = "trusted"
+
+[projects."/Users/armitage/dotfiles"]
+trust_level = "trusted"

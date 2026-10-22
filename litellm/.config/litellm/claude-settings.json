@@ -2,7 +2,7 @@
   "modelPicker": {
     "options": [
       {
-        "model": "deepseek-v4.1-flash",
+        "model": "deepseek-v4.1-flash[1m]",
         "label": "DeepSeek V4.1 Flash",
         "description": "OpenRouter via local LiteLLM (deepseek/deepseek-v4.1-flash-1017)"
       }

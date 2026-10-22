@@ -73,7 +73,10 @@ starts the proxy without it, so `claude-mix` still works but the UI has no data.
 It checks every 30 seconds and restarts the proxy with the database once it is up.
 
 To add a model, add a `model_list` entry to `config.yaml`, add a matching row to
-`claude-settings.json`, and kickstart the agent.
+`claude-settings.json`, and kickstart the agent. Claude Code assumes a 200K
+window for model IDs it doesn't recognize; for a model with a window of 1M or
+more, append `[1m]` to the row's `model` (Claude Code strips it before sending).
+For other sizes, set `CLAUDE_CODE_MAX_CONTEXT_TOKENS` in `claude-mix`.
 
 Quirks:
 

@@ -2,6 +2,8 @@
 set -euo pipefail
 
 readonly proxy_url="http://127.0.0.1:4000"
+readonly mix_settings="$HOME/.config/litellm/claude-settings.json"
+readonly user_settings="$HOME/.claude/settings.json"
 
 if ! curl -sf --max-time 2 "$proxy_url/health/liveliness" >/dev/null; then
   echo "claude-mix: LiteLLM proxy is not responding at $proxy_url" >&2
@@ -11,9 +13,21 @@ if ! curl -sf --max-time 2 "$proxy_url/health/liveliness" >/dev/null; then
 fi
 
 master_key=$(security find-generic-password -s litellm-master-key -w)
+default_model=$(jq -r '.model // empty' "$user_settings")
+
+restore_default_model() {
+  local saved_model restored
+  saved_model=$(jq -r '.model // empty' "$user_settings")
+  [ -n "$saved_model" ] || return 0
+  jq -e --arg m "$saved_model" '.modelPicker.options | any(.model == $m)' "$mix_settings" >/dev/null || return 0
+  restored=$(jq --arg m "$default_model" 'if $m == "" then del(.model) else .model = $m end' "$user_settings")
+  printf '%s\n' "$restored" >"$user_settings"
+  echo "claude-mix: reset default model from $saved_model to ${default_model:-unset} (press s in /model to switch for one session only)" >&2
+}
+trap restore_default_model EXIT
 
 unset ANTHROPIC_AUTH_TOKEN ANTHROPIC_API_KEY
 export ANTHROPIC_BASE_URL="$proxy_url"
 export ANTHROPIC_CUSTOM_HEADERS="x-litellm-api-key: Bearer $master_key"
 
-exec claude --settings "$HOME/.config/litellm/claude-settings.json" "$@"
+claude --settings "$mix_settings" "$@"

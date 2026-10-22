@@ -58,6 +58,10 @@ To add a model, add a `model_list` entry to `config.yaml`, add a matching row to
 
 Quirks:
 
+- In `/model`, `Enter` saves the choice as the default for every Claude Code
+  session, `s` switches this session only. Plain `claude` can't serve proxy-only
+  models, so when `claude-mix` exits and the saved default is one of them, it
+  resets the default to what it was at launch.
 - `claude-mix -p` prints `[claude-code:unrecognized_model]` for non-Claude
   models. Silencing it would need a `modelOverrides` entry that remaps a real
   Claude model, so leave it.

@@ -82,8 +82,12 @@ Quirks:
 
 - In `/model`, `Enter` saves the choice as the default for every Claude Code
   session, `s` switches this session only. Plain `claude` can't serve proxy-only
-  models, so when `claude-mix` exits and the saved default is one of them, it
-  resets the default to what it was at launch.
+  models, so `claude-mix` records the last default that isn't one of them in
+  `~/.local/state/claude-mix/default-model` and restores it on exit.
+- Resuming a session restores its model only if the ID still matches a picker
+  row. Renaming a row (as when `[1m]` was added on 2026-10-22) strands sessions
+  saved under the old ID; they come back on the default model until you pick
+  the row again in `/model`.
 - `claude-mix -p` prints `[claude-code:unrecognized_model]` for non-Claude
   models. Silencing it would need a `modelOverrides` entry that remaps a real
   Claude model, so leave it.
@@ -139,6 +143,7 @@ uv tool uninstall litellm
 rm -rf ~/.cache/prisma-python
 for s in litellm-master-key litellm-salt-key litellm-db-password openrouter; do security delete-generic-password -s "$s"; done
 rm -f ~/Library/Logs/litellm.log
+rm -rf ~/.local/state/claude-mix
 git log --oneline -- litellm docs/litellm-proxy.md   # then git revert those commits
 ```
 

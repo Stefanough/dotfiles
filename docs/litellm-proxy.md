@@ -11,15 +11,19 @@ Plain `claude` is unaffected.
 | `claude-*`, `anthropic/*` | api.anthropic.com | your claude.ai login, forwarded by LiteLLM |
 | `deepseek-v4.1-flash` | OpenRouter (`deepseek/deepseek-v4.1-flash-1017`) | Keychain item `openrouter` |
 
-The subscription token is only forwarded to `anthropic/` deployments. This was
-verified on 2026-10-21 against an echo upstream: the OpenRouter route received
-only the OpenRouter key.
+Verified:
+
+- 2026-10-21: the subscription token is only forwarded to `anthropic/`
+  deployments. An echo upstream behind the OpenRouter route received only the
+  OpenRouter key.
+- 2026-10-22: one session switched Haiku → DeepSeek → Haiku with context intact.
+  OpenRouter's generation log confirmed DeepSeek served the middle turn.
 
 ## Pieces
 
 | Piece | Location |
 |-|-|
-| LiteLLM 1.105.1 | `uv tool install --python 3.12 --exclude-newer 2026-10-15T00:00:00Z 'litellm[proxy]==1.105.1'` |
+| LiteLLM 1.105.1 | uv tool, Python 3.12 (see Upgrading) |
 | Proxy config | `litellm/.config/litellm/config.yaml` |
 | `/model` picker rows | `litellm/.config/litellm/claude-settings.json` (passed with `--settings`) |
 | Launcher | `litellm/.local/bin/claude-mix` |
@@ -29,16 +33,57 @@ only the OpenRouter key.
 | OpenRouter key | Keychain item `openrouter` |
 | Log | `~/Library/Logs/litellm.log` |
 
+## Install on a new machine
+
+`litellm` is not in the `install.sh` stow whitelist because it needs the steps
+below first.
+
+```bash
+uv tool install --python 3.12 --exclude-newer 2026-10-15T00:00:00Z 'litellm[proxy]==1.105.1'
+security add-generic-password -a "$USER" -s litellm-master-key -w "sk-litellm-$(openssl rand -hex 24)"
+security add-generic-password -a "$USER" -s openrouter -w   # prompts for the OpenRouter API key
+cd ~/dotfiles && stow --no-folding litellm
+launchctl bootstrap gui/$(id -u) ~/Library/LaunchAgents/com.armitage.litellm.plist
+```
+
 ## Use
 
 ```bash
-security add-generic-password -a "$USER" -s openrouter -w   # prompts for the key
-launchctl kickstart -k gui/$(id -u)/com.armitage.litellm    # reload secrets/config
 claude-mix                                                   # then /model
+launchctl kickstart -k gui/$(id -u)/com.armitage.litellm    # after changing config or keys
 ```
 
 To add a model, add a `model_list` entry to `config.yaml`, add a matching row to
 `claude-settings.json`, and kickstart the agent.
+
+Quirks:
+
+- `claude-mix -p` prints `[claude-code:unrecognized_model]` for non-Claude
+  models. Silencing it would need a `modelOverrides` entry that remaps a real
+  Claude model, so leave it.
+- Non-Claude models follow Claude Code's system prompt and call themselves
+  Claude. Check OpenRouter's activity page to see what served a request.
+- A missing or wrong master key returns 500 or 400 rather than 401, because no
+  database is configured. The request is still rejected.
+- OpenRouter picks the upstream host. Restrict providers and data retention in
+  OpenRouter's privacy settings.
+
+## Upgrading
+
+LiteLLM's PyPI and Docker releases were compromised twice in 2026: 1.82.7 and
+1.82.8 in March, and 1.107.0 on 2026-10-21 through stolen release-workflow
+credentials. Hold upgrades until LiteLLM publishes its post-mortem for the
+October incident. After that, install only an exact version at least a week old,
+and apply the same cooldown to dependencies:
+
+```bash
+gh api repos/BerriAI/litellm/security-advisories --jq '.[0:5][] | "\(.published_at[:10]) \(.severity) \(.summary)"'
+uv tool install --python 3.12 --exclude-newer <date a week ago> 'litellm[proxy]==<version>'
+launchctl kickstart -k gui/$(id -u)/com.armitage.litellm
+```
+
+`uv tool upgrade litellm` keeps the `==1.105.1` pin, so it never changes the
+version on its own.
 
 ## Revert
 
@@ -51,7 +96,7 @@ uv tool uninstall litellm
 security delete-generic-password -s litellm-master-key
 security delete-generic-password -s openrouter
 rm -f ~/Library/Logs/litellm.log
-git checkout master && git branch -D feat/litellm-proxy
+git log --oneline -- litellm docs/litellm-proxy.md   # then git revert those commits
 ```
 
 The tracked files as they were before the setup, uncommitted changes included,

@@ -52,6 +52,13 @@ Options:
  - `-d`
 Dry-Run. No side effects.
 
+### LiteLLM proxy
+The `litellm` package runs a local LiteLLM proxy so `claude-mix` can switch
+between subscription Claude models and OpenRouter models in one session. It is
+not in the `install.sh` stow whitelist because it needs a uv tool install and
+Keychain items first. See `docs/litellm-proxy.md` for install, upgrade, and
+revert steps.
+
 ### Maintenance
 - Update Brewfile with current packages: `brew bundle dump -f --no-vscode`.
 - Update VSCode/extensions.txt: `code --list-extensions > VSCode/extensions.txt`

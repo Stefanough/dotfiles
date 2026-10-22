@@ -1,0 +1,19 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+readonly proxy_url="http://127.0.0.1:4000"
+
+if ! curl -sf --max-time 2 "$proxy_url/health/liveliness" >/dev/null; then
+  echo "claude-mix: LiteLLM proxy is not responding at $proxy_url" >&2
+  echo "  status: launchctl print gui/$(id -u)/com.armitage.litellm" >&2
+  echo "  logs:   ~/Library/Logs/litellm.log" >&2
+  exit 1
+fi
+
+master_key=$(security find-generic-password -s litellm-master-key -w)
+
+unset ANTHROPIC_AUTH_TOKEN ANTHROPIC_API_KEY
+export ANTHROPIC_BASE_URL="$proxy_url"
+export ANTHROPIC_CUSTOM_HEADERS="x-litellm-api-key: Bearer $master_key"
+
+exec claude --settings "$HOME/.config/litellm/claude-settings.json" "$@"

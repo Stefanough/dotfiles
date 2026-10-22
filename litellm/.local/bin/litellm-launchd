@@ -1,0 +1,11 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+LITELLM_MASTER_KEY=$(security find-generic-password -s litellm-master-key -w)
+OPENROUTER_API_KEY=$(security find-generic-password -s openrouter -w 2>/dev/null || true)
+export LITELLM_MASTER_KEY OPENROUTER_API_KEY
+
+exec "$HOME/.local/bin/litellm" \
+  --config "$HOME/.config/litellm/config.yaml" \
+  --host 127.0.0.1 \
+  --port 4000

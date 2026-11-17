@@ -18,7 +18,7 @@ RED=$(printf '\033[00;31m')
 GREEN=$(printf '\033[00;32m')
 CYAN=$(printf '\033[00;36m')
 YELLOW=$(printf '\033[00;33m')
-BLACK=$(printf '\033[30m')
+DIM=$(printf '\033[2m')
 RESET=$(printf '\033[0m')
 
 format_tokens() {
@@ -144,13 +144,13 @@ time_until() {
 render_window() {
   local label=$1 pct=$2 reset=$3 left=""
   win_short_plain="$label $pct%"
-  win_short_color="${BLACK}${label}${RESET} $(threshold_color "$pct")${pct}%${RESET}"
+  win_short_color="${label} $(threshold_color "$pct")${pct}%${RESET}"
   win_full_plain=$win_short_plain
   win_full_color=$win_short_color
   [ -n "$reset" ] && left=$(time_until "$reset")
   if [ -n "$left" ]; then
     win_full_plain+=" ($left)"
-    win_full_color+=" ${BLACK}(${left})${RESET}"
+    win_full_color+=" (${left})"
   fi
 }
 
@@ -193,7 +193,7 @@ if [ -n "$context_size" ] && [ -n "$used_pct" ]; then
   formatted_size=$(format_tokens "$context_size")
 
   full_plain="[${formatted_used}/${formatted_size} | ${pct_int}%]"
-  full_color="${BLACK}[${RESET}${pct_color}${formatted_used}${BLACK}/${RESET}${formatted_size} ${BLACK}|${RESET} ${pct_color}${pct_int}%${RESET}${BLACK}]${RESET}"
+  full_color="${DIM}[${RESET}${pct_color}${formatted_used}${RESET}${DIM}/${RESET}${formatted_size} ${DIM}|${RESET} ${pct_color}${pct_int}%${RESET}${DIM}]${RESET}"
   short_plain="${pct_int}%"
   short_color="${pct_color}${pct_int}%${RESET}"
 fi
@@ -249,7 +249,7 @@ build_left() {
 
   if [ -n "$b" ]; then
     left_plain+="(${b})"
-    left_color+="${BLACK}(${RESET}${branch_color}${b}${RESET}${BLACK})${RESET}"
+    left_color+="${DIM}(${RESET}${branch_color}${b}${RESET}${DIM})${RESET}"
   fi
 
   if [ -n "$m" ]; then

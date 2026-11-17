@@ -25,6 +25,7 @@ Verified:
 |-|-|
 | LiteLLM 1.105.1 | uv tool, Python 3.12 (see Upgrading) |
 | Proxy config | `litellm/.config/litellm/config.yaml` |
+| Rate-limit header passthrough | `litellm/.config/litellm/ratelimit_headers.py`, loaded by `callbacks:` in the config |
 | `/model` picker rows | `litellm/.config/litellm/claude-settings.json` (passed with `--settings`) |
 | Launcher | `litellm/.local/bin/claude-mix` |
 | launchd wrapper | `litellm/.local/bin/litellm-launchd` |
@@ -116,6 +117,14 @@ launchctl kickstart -k gui/$(id -u)/com.armitage.litellm   # applies database mi
 
 `uv tool upgrade litellm` keeps the `==1.105.1` pin, so it never changes the
 version on its own.
+
+After an upgrade, check that the status line still shows `5h`/`7d` in a
+`claude-mix` session. LiteLLM sends upstream headers back as
+`llm_provider-<name>`, and Claude Code reads its plan usage only from the bare
+`anthropic-ratelimit-unified-*` names, so `ratelimit_headers.py` copies those
+back. It depends on `async_post_call_response_headers_hook` and
+`_hidden_params["additional_headers"]`, both internal. Delete the callback once
+LiteLLM forwards these headers itself (open upstream as BerriAI/litellm#37764).
 
 ## Revert
 

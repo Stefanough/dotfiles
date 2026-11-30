@@ -124,18 +124,6 @@ ATLASSIAN_API_TOKEN=...
 CONTEXT7_API_KEY=...
 ```
 
-Pi uses `pi-mcp-adapter`, configured in `pi/.pi/agent/mcp-adapter.json`.
-Its built-in MCP extension is disabled so the adapter owns `/mcp`. Stow the
-package with `stow --no-folding pi`, then run `/mcp-auth cloudflare` in Pi to
-authorize the Cloudflare server.
-
-The adapter uses encrypted-file OAuth storage. Before starting Pi, export
-`PI_MCP_ADAPTER_OAUTH_FILE_KEY` from an external secret source such as
-`~/.secrets` (loaded by this repo's Bash config). Generate a key with
-`openssl rand -base64 32`; keep it outside the repo and separate from the
-encrypted credentials in `~/.pi/agent/mcp-oauth-encrypted/`. Each machine needs
-its own key and OAuth authorization.
-
 To refresh the manifests after installing a plugin or MCP server, update the
 JSON by hand — they are the source of truth, not a dump of live state.
 

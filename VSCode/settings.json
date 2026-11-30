@@ -370,7 +370,7 @@
   "window.density.editorTabHeight": "compact",
   "window.nativeTabs": true,
   "window.titleBarStyle": "native",
-  "window.zoomLevel": -0.36862755493802646,
+  "window.zoomLevel": -0.8913862538012496,
   "workbench.editor.highlightModifiedTabs": true,
   "workbench.editor.showTabs": "multiple",
   "workbench.iconTheme": null,
@@ -411,6 +411,5 @@
   "js/ts.experimental.useTsgo": false,
   "hediet.vscode-drawio.resizeImages": null,
   "window.density.layout": "compact",
-  "workbench.experimental.modernUI": false,
-  "chat.disableAIFeatures": true
+  "workbench.experimental.modernUI": false
 }

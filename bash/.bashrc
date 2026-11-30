@@ -232,6 +232,9 @@ if [ -d "${COMPANY_SPECIFIC_SHELL_CONFIG}" ]; then
 
 export BASH_SILENCE_DEPRECATION_WARNING=1
 
+# Continuous-Claude OPC directory (for skills to find scripts)
+export CLAUDE_OPC_DIR="/Users/armitage/Source/Continuous-Claude-v3/opc"
+
 
 ################################################################################
 #
@@ -245,10 +248,3 @@ fzf_widget_bind "\C-g" "git checkout" "$HOME/scripts/fzf-widgets/gcr.sh"
 fzf_widget_bind "\C-xy" "yarn run"   "$HOME/scripts/fzf-widgets/yarn-scripts.sh"
 
 . "$HOME/.cargo/env"
-# Twilio autocomplete setup.
-TWILIO_AC_BASH_SETUP_PATH="$HOME/.twilio-cli/autocomplete/bash_setup"
-if [ -f "$TWILIO_AC_BASH_SETUP_PATH" ]; then
-  source "$TWILIO_AC_BASH_SETUP_PATH"
-fi
-### AWS CLI command completion
-complete -C '/usr/local/bin/aws_completer' aws

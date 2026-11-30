@@ -1,7 +1,7 @@
 {
   "cleanupPeriodDays": 365,
   "env": {
-    "CLAUDE_CODE_DISABLE_TERMINAL_TITLE": "1",
+   "CLAUDE_CODE_DISABLE_TERMINAL_TITLE": "1",
     "CLAUDE_CODE_PLUGIN_DIRS": "~/.claude/mods/subagent-rows"
   },
   "permissions": {
@@ -43,7 +43,7 @@
     ],
     "defaultMode": "auto"
   },
-  "model": "opus[1m]",
+  "model": "opus",
   "enableAllProjectMcpServers": true,
   "hooks": {
     "Notification": [
@@ -227,6 +227,5 @@
   "skillOverrides": {
     "prisma7-upgrade": "off",
     "ts6-migrate-workspace": "off"
-  },
-  "theme": "light"
+  }
 }

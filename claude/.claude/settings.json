@@ -223,5 +223,6 @@
   "skillOverrides": {
     "prisma7-upgrade": "off",
     "ts6-migrate-workspace": "off"
-  }
+  },
+  "theme": "light"
 }

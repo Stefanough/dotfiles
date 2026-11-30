@@ -58,3 +58,7 @@ results exist; pull in the concrete content.
 Err on the side of searching. The cost of an unnecessary search is a one-line
 status message. The cost of a missed search is a generic response when the
 user's own history had the answer.
+
+## Writing preferences
+
+When the user asks for an "explain like I'm ..." section (ELI5, ELI12, or another age), use the requested age only to guide the explanation's simplicity and reading level. Give the section a neutral heading such as "Summary". Do not use "Explain like I'm ...", "ELI...", or the requested age as its heading or title.

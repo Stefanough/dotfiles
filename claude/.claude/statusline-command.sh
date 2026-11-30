@@ -18,7 +18,7 @@ RED=$(printf '\033[00;31m')
 GREEN=$(printf '\033[00;32m')
 CYAN=$(printf '\033[00;36m')
 YELLOW=$(printf '\033[00;33m')
-BLACK=$(printf '\033[30m')
+DIM=$(printf '\033[2m')
 RESET=$(printf '\033[0m')
 
 format_tokens() {
@@ -109,23 +109,91 @@ model_short=${model%% (*}
 context_size=$(echo "$input" | jq -r '.context_window.context_window_size // empty')
 used_pct=$(echo "$input" | jq -r '.context_window.used_percentage // empty')
 
-right_plain=""
-right_color=""
+IFS='|' read -r five_pct five_reset week_pct week_reset cost_cents <<< "$(echo "$input" | jq -r '
+  def pct: if . == null then "" else (. + 0.5 | floor | tostring) end;
+  def epoch: if . == null then "" else (floor | tostring) end;
+  [ (.rate_limits.five_hour.used_percentage | pct),
+    (.rate_limits.five_hour.resets_at | epoch),
+    (.rate_limits.seven_day.used_percentage | pct),
+    (.rate_limits.seven_day.resets_at | epoch),
+    ((.cost.total_cost_usd // 0) * 100 | floor | tostring) ] | join("|")')"
+
+now=$(date +%s)
+
+threshold_color() {
+  if (( $1 >= 80 )); then
+    printf '%s' "$RED"
+  elif (( $1 >= 60 )); then
+    printf '%s' "$YELLOW"
+  else
+    printf '%s' "$GREEN"
+  fi
+}
+
+time_until() {
+  local s=$(( $1 - now ))
+  if (( s >= 86400 )); then
+    printf '%dd' $(( s / 86400 ))
+  elif (( s >= 3600 )); then
+    printf '%dh' $(( s / 3600 ))
+  elif (( s > 0 )); then
+    printf '%dm' $(( (s + 59) / 60 ))
+  fi
+}
+
+render_window() {
+  local label=$1 pct=$2 reset=$3 left=""
+  win_short_plain="$label $pct%"
+  win_short_color="${label} $(threshold_color "$pct")${pct}%${RESET}"
+  win_full_plain=$win_short_plain
+  win_full_color=$win_short_color
+  [ -n "$reset" ] && left=$(time_until "$reset")
+  if [ -n "$left" ]; then
+    win_full_plain+=" ($left)"
+    win_full_color+=" (${left})"
+  fi
+}
+
+usage_full_plain="" usage_full_color=""
+usage_short_plain="" usage_short_color=""
+usage_min_plain="" usage_min_color=""
+
+if [ -n "$five_pct" ]; then
+  render_window 5h "$five_pct" "$five_reset"
+  usage_full_plain=$win_full_plain usage_full_color=$win_full_color
+  usage_short_plain=$win_short_plain usage_short_color=$win_short_color
+  usage_min_plain=$win_short_plain usage_min_color=$win_short_color
+fi
+
+if [ -n "$week_pct" ]; then
+  render_window 7d "$week_pct" "$week_reset"
+  usage_full_plain+="${usage_full_plain:+ }$win_full_plain"
+  usage_full_color+="${usage_full_color:+ }$win_full_color"
+  usage_short_plain+="${usage_short_plain:+ }$win_short_plain"
+  usage_short_color+="${usage_short_color:+ }$win_short_color"
+  usage_min_plain=$win_short_plain usage_min_color=$win_short_color
+fi
+
+if [ -z "$usage_short_plain" ] && (( cost_cents > 0 )); then
+  if (( cost_cents >= 1000 )); then
+    cost="\$$(( cost_cents / 100 ))"
+  else
+    cost=$(printf '$%d.%02d' $(( cost_cents / 100 )) $(( cost_cents % 100 )))
+  fi
+  usage_full_plain=$cost usage_full_color="${YELLOW}${cost}${RESET}"
+  usage_short_plain=$cost usage_short_color=$usage_full_color
+  usage_min_plain=$cost usage_min_color=$usage_full_color
+fi
+
 if [ -n "$context_size" ] && [ -n "$used_pct" ]; then
   pct_int=${used_pct%.*}
-  if [ "$pct_int" -ge 80 ]; then
-    pct_color=$RED
-  elif [ "$pct_int" -ge 60 ]; then
-    pct_color=$YELLOW
-  else
-    pct_color=$GREEN
-  fi
+  pct_color=$(threshold_color "$pct_int")
 
   formatted_used=$(format_tokens $(( context_size * pct_int / 100 )))
   formatted_size=$(format_tokens "$context_size")
 
   full_plain="[${formatted_used}/${formatted_size} | ${pct_int}%]"
-  full_color="${BLACK}[${RESET}${pct_color}${formatted_used}${BLACK}/${RESET}${formatted_size} ${BLACK}|${RESET} ${pct_color}${pct_int}%${RESET}${BLACK}]${RESET}"
+  full_color="${DIM}[${RESET}${pct_color}${formatted_used}${RESET}${DIM}/${RESET}${formatted_size} ${DIM}|${RESET} ${pct_color}${pct_int}%${RESET}${DIM}]${RESET}"
   short_plain="${pct_int}%"
   short_color="${pct_color}${pct_int}%${RESET}"
 fi
@@ -134,15 +202,28 @@ cols=${COLUMNS:-80}
 usable=$(( cols - EDGE_RESERVE ))
 (( usable < 20 )) && usable=20
 
-if [ -n "$full_plain" ]; then
-  if (( usable - ${#full_plain} - 1 >= MIN_LEFT )); then
-    right_plain=$full_plain
-    right_color=$full_color
-  else
-    right_plain=$short_plain
-    right_color=$short_color
-  fi
-fi
+tier_plain=()
+tier_color=()
+add_tier() {
+  local up=$1 uc=$2 cp=$3 cc=$4 sep=""
+  [ -z "$up$cp" ] && return
+  [ -n "$up" ] && [ -n "$cp" ] && sep=" "
+  tier_plain+=("${up}${sep}${cp}")
+  tier_color+=("${uc}${sep}${cc}")
+}
+add_tier "$usage_full_plain" "$usage_full_color" "$full_plain" "$full_color"
+add_tier "$usage_short_plain" "$usage_short_color" "$full_plain" "$full_color"
+add_tier "$usage_short_plain" "$usage_short_color" "$short_plain" "$short_color"
+add_tier "$usage_min_plain" "$usage_min_color" "$short_plain" "$short_color"
+add_tier "" "" "$short_plain" "$short_color"
+
+right_plain=""
+right_color=""
+for (( i = 0; i < ${#tier_plain[@]}; i++ )); do
+  right_plain=${tier_plain[i]}
+  right_color=${tier_color[i]}
+  (( usable - ${#right_plain} - 1 >= MIN_LEFT )) && break
+done
 
 avail=$usable
 [ -n "$right_plain" ] && avail=$(( usable - ${#right_plain} - 1 ))
@@ -168,7 +249,7 @@ build_left() {
 
   if [ -n "$b" ]; then
     left_plain+="(${b})"
-    left_color+="${BLACK}(${RESET}${branch_color}${b}${RESET}${BLACK})${RESET}"
+    left_color+="${DIM}(${RESET}${branch_color}${b}${RESET}${DIM})${RESET}"
   fi
 
   if [ -n "$m" ]; then

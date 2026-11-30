@@ -1,0 +1,35 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+readonly db_host=127.0.0.1
+readonly db_port=5433
+
+export PATH="$HOME/.local/share/uv/tools/litellm/bin:$PATH"
+
+LITELLM_MASTER_KEY=$(security find-generic-password -s litellm-master-key -w)
+LITELLM_SALT_KEY=$(security find-generic-password -s litellm-salt-key -w)
+OPENROUTER_API_KEY=$(security find-generic-password -s openrouter -w 2>/dev/null || true)
+export LITELLM_MASTER_KEY LITELLM_SALT_KEY OPENROUTER_API_KEY
+
+proxy_args=(--config "$HOME/.config/litellm/config.yaml" --host 127.0.0.1 --port 4000)
+
+db_reachable() { (exec 3<>"/dev/tcp/$db_host/$db_port") 2>/dev/null; }
+
+if db_reachable; then
+  db_password=$(security find-generic-password -s litellm-db-password -w)
+  export DATABASE_URL="postgresql://litellm:${db_password}@$db_host:$db_port/litellm"
+  exec "$HOME/.local/bin/litellm" "${proxy_args[@]}"
+fi
+
+echo "litellm-launchd: no database at $db_host:$db_port, starting without logs/UI" >&2
+"$HOME/.local/bin/litellm" "${proxy_args[@]}" &
+proxy_pid=$!
+
+until db_reachable; do
+  sleep 30
+  kill -0 "$proxy_pid" 2>/dev/null || wait "$proxy_pid"
+done
+
+echo "litellm-launchd: database is up, restarting with it" >&2
+kill "$proxy_pid"
+wait "$proxy_pid" 2>/dev/null || true

@@ -1,11 +1,12 @@
 {
   "cleanupPeriodDays": 365,
   "env": {
-    "CLAUDE_CODE_DISABLE_TERMINAL_TITLE": "1"
+    "CLAUDE_CODE_DISABLE_TERMINAL_TITLE": "1",
+    "CLAUDE_CODE_PLUGIN_DIRS": "~/.claude/mods/subagent-rows"
   },
   "permissions": {
     "allow": [
-      "Read(*)",
+      "Read",
       "Write",
       "Edit",
       "WebSearch",
@@ -212,7 +213,10 @@
       "effortLevel": "xhigh"
     },
     "claude-opus-5-5": {
-      "effortLevel": "high"
+      "effortLevel": "xhigh"
+    },
+    "claude-fable-5-2": {
+      "effortLevel": "xhigh"
     }
   },
   "tui": "fullscreen",

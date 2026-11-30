@@ -1,0 +1,5 @@
+{
+  "name": "subagent-rows",
+  "version": "0.1.0",
+  "description": "Subagent rows showing model, effort, task, activity, context use, cost and elapsed time"
+}

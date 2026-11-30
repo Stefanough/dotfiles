@@ -1,5 +1,9 @@
-model = "gpt-6-astra"
-model_reasoning_effort = "high"
+developer_instructions = "When working in /Users/armitage/Source/Texture or any repository below it, read /Users/armitage/Source/Texture/AGENTS.local.md and /Users/armitage/Source/Texture/CLAUDE.local.md before working. These hold Stefan's local workflow preferences; keep them outside tracked repository AGENTS.md and CLAUDE.md files."
+
+model = "gpt-6.1-sol"
+# Use the maximum context currently advertised for subscription models.
+model_context_window = 872000
+model_reasoning_effort = "xhigh"
 personality = "pragmatic"
 service_tier = "default"
 
@@ -27,14 +31,16 @@ OLLAMA_URL = "http://localhost:11434"
 [tui]
 theme = "solarized-dark"
 whimsy = false
-status_line = ["model-with-reasoning", "current-dir", "thread-name", "model", "reasoning", "context-remaining", "context-used", "context-window-size", "total-input-tokens", "total-output-tokens", "estimated-thread-cost", "fast-mode"]
+status_line = ["model-with-reasoning", "current-dir", "pull-request-number", "thread-name", "context-remaining", "weekly-limit"]
 status_line_use_colors = true
 pet = "dewey"
+screen_reader_detection_done = true
 
 [tui.model_availability_nux]
 "gpt-5.5" = 4
 "gpt-5.6-sol" = 4
 gpt-6-astra = 4
+"gpt-6.1-sol" = 4
 
 [marketplaces.texture-tools]
 last_updated = "2026-08-11T19:24:13Z"
@@ -60,3 +66,8 @@ trust_level = "trusted"
 
 [projects."/Users/armitage/dotfiles"]
 trust_level = "trusted"
+
+[desktop]
+followUpQueueMode = "steer"
+conversationDetailMode = "STEPS_PROSE"
+ambient-suggestions-enabled = false

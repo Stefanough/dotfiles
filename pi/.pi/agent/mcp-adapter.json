@@ -1,4 +1,7 @@
 {
+  "settings": {
+    "oauthCredentialStore": "encrypted-file"
+  },
   "mcpServers": {
     "claude-capture": {
       "command": "node",
@@ -138,6 +141,10 @@
     },
     "sentry": {
       "url": "https://mcp.sentry.dev/mcp",
+      "auth": "oauth"
+    },
+    "cloudflare": {
+      "url": "https://mcp.cloudflare.com/mcp",
       "auth": "oauth"
     },
     "notion": {
